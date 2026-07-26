@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        Name: Michelle Cruz
+        Student ID: miccru0585
+        Date: July 25, 2026
+        Assignment: Creating Scalable Foundations
+
+        Purpose:
+        This portfolio stores structured project objects in sessionStorage
+        and uses JavaScript to render project cards dynamically.
+    -->
+
+    <meta charset="UTF-8">
+    <meta
+        name="description"
+        content="Michelle Cruz's personal portfolio website"
+    >
+    <meta name="author" content="Michelle Cruz">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Michelle Cruz Portfolio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #222222;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #34495e;
+            text-align: center;
+            padding: 14px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 12px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .dark-mode-control {
+            margin-top: 16px;
+        }
+
+        .dark-mode-control label {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #darkModeToggle {
+            width: auto;
+            margin: 0 6px 0 0;
+        }
+
+        section {
+            max-width: 950px;
+            margin: 20px auto;
+            padding: 25px;
+            background-color: white;
+            border-radius: 7px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        #skillsList {
+            line-height: 1.8;
+        }
+
+        .resource-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .resource-card {
+            flex: 1 1 320px;
+            padding: 20px;
+            background-color: #edf4fa;
+            border: 2px solid #bdd5e7;
+            border-radius: 7px;
+        }
+
+        .resource-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .resource-card a {
+            color: #175f91;
+            font-weight: bold;
+        }
+
+        .project-image {
+            display: block;
+            width: 100%;
+            max-width: 360px;
+            margin-top: 12px;
+            border: 3px solid #34495e;
+            border-radius: 7px;
+        }
+
+        .project {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #cccccc;
+        }
+
+        .project img {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 14px 0;
+            border: 3px solid #34495e;
+            border-radius: 7px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #888888;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 11px 24px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #1d2a36;
+        }
+
+        /* Welcome modal and transparent page overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.62);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .modal-window {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            background-color: white;
+            color: #222222;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        .modal-window h2 {
+            margin-top: 0;
+        }
+
+        /* Tooltip positioned above the Contact Form button */
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-text {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            z-index: 20;
+            width: 210px;
+            padding: 8px 10px;
+            background-color: #111111;
+            color: white;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: normal;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-50%);
+            transition: opacity 0.2s ease;
+        }
+
+        .tooltip-container:hover .tooltip-text,
+        .tooltip-container:focus-within .tooltip-text {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #formStatus {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #edf4fa;
+            border-left: 5px solid #3498db;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        /* Dark-mode styles */
+        body.dark-mode {
+            background-color: #15191d;
+            color: #f4f4f4;
+        }
+
+        body.dark-mode section {
+            background-color: #252b31;
+            color: #f4f4f4;
+        }
+
+        body.dark-mode h2,
+        body.dark-mode .resource-card h3 {
+            color: #ffffff;
+        }
+
+        body.dark-mode .resource-card {
+            background-color: #303840;
+            border-color: #607d94;
+        }
+
+        body.dark-mode .resource-card a,
+        body.dark-mode section a {
+            color: #77c8ff;
+        }
+
+        body.dark-mode input,
+        body.dark-mode textarea {
+            background-color: #171b1f;
+            color: white;
+            border-color: #8795a1;
+        }
+
+        body.dark-mode #formStatus {
+            background-color: #303840;
+            color: white;
+        }
+
+        @media (max-width: 650px) {
+            nav a {
+                display: block;
+                margin: 8px;
+            }
+
+            section {
+                margin: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Custom welcome modal displayed when the page loads -->
+    <div
+        id="welcomeModal"
+        class="modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+    >
+        <div class="modal-window">
+            <h2 id="modalTitle">Welcome to My Portfolio</h2>
+            <p>This page is a work in progress.</p>
+            <button type="button" id="closeModal">Close</button>
+        </div>
+    </div>
+
+    <!-- Page header -->
+    <header>
+        <h1 id="welcomeMessage">Welcome to My Portfolio</h1>
+
+        <p>Michelle Cruz | ECPI Student Portfolio</p>
+
+        <div class="dark-mode-control">
+            <label for="darkModeToggle">
+                <input type="checkbox" id="darkModeToggle">
+                Dark Mode
+            </label>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#about">About</a>
+        <a href="#featured">Featured Content</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <main>
+        <!-- About Section -->
+        <section id="about">
+            <h2>About Me</h2>
+
+            <p>
+                Hello! My name is Michelle Cruz. I am currently a college
+                student learning web development, programming, and
+                technology. I enjoy learning new skills and building
+                websites using HTML and JavaScript.
+            </p>
+
+            <p>
+                This website is my personal portfolio where I can share
+                my school projects and continue improving my web
+                development skills.
+            </p>
+
+            <h3>Skills and Technologies</h3>
+
+            <!-- JavaScript adds the skills here -->
+            <ul id="skillsList"></ul>
+        </section>
+
+        <!-- Featured Content Section -->
+        <section id="featured">
+            <h2>Featured Content</h2>
+
+            <div class="resource-container">
+                <div
+                    id="universityResources"
+                    class="resource-card"
+                >
+                    <h3>University Resources</h3>
+
+                    <p>
+                        Learn more about the programs and educational
+                        opportunities available through ECPI University.
+                    </p>
+
+                    <a
+                        href="https://www.ecpi.edu/programs"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Visit ECPI Programs
+                    </a>
+                </div>
+
+                <div
+                    id="personalProjects"
+                    class="resource-card"
+                >
+                    <h3>Personal Projects</h3>
+
+                    <p>
+                        Select the image below to view my personal
+                        projects.
+                    </p>
+
+                    <a
+                        href="https://github.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="View Michelle's personal projects"
+                    >
+                        <svg
+                            class="project-image"
+                            viewBox="0 0 600 260"
+                            role="img"
+                            aria-labelledby="projectImageTitle"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <title id="projectImageTitle">
+                                Personal web development projects
+                            </title>
+
+                            <rect
+                                width="600"
+                                height="260"
+                                fill="#2c3e50"
+                            ></rect>
+
+                            <rect
+                                x="55"
+                                y="45"
+                                width="490"
+                                height="170"
+                                rx="12"
+                                fill="#ffffff"
+                            ></rect>
+
+                            <circle
+                                cx="90"
+                                cy="75"
+                                r="10"
+                                fill="#e74c3c"
+                            ></circle>
+
+                            <circle
+                                cx="120"
+                                cy="75"
+                                r="10"
+                                fill="#f1c40f"
+                            ></circle>
+
+                            <circle
+                                cx="150"
+                                cy="75"
+                                r="10"
+                                fill="#2ecc71"
+                            ></circle>
+
+                            <text
+                                x="300"
+                                y="135"
+                                text-anchor="middle"
+                                font-family="Arial"
+                                font-size="30"
+                                font-weight="bold"
+                                fill="#2c3e50"
+                            >
+                                My Web Projects
+                            </text>
+
+                            <text
+                                x="300"
+                                y="175"
+                                text-anchor="middle"
+                                font-family="Arial"
+                                font-size="20"
+                                fill="#34495e"
+                            >
+                                HTML • CSS • JavaScript
+                            </text>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <h2>Projects</h2>
+
+            <p>
+                The projects below are generated from JavaScript objects
+                stored in session storage.
+            </p>
+
+            <!-- JavaScript dynamically adds all project cards here. -->
+            <div id="projectList"></div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact">
+            <h2>Contact Me</h2>
+
+            <form id="contactForm">
+                <label for="contactName">Name:</label>
+
+                <input
+                    type="text"
+                    id="contactName"
+                    name="contactName"
+                    required
+                >
+
+                <label for="contactEmail">Email Address:</label>
+
+                <input
+                    type="email"
+                    id="contactEmail"
+                    name="contactEmail"
+                    required
+                >
+
+                <label for="contactSubject">Subject:</label>
+
+                <input
+                    type="text"
+                    id="contactSubject"
+                    name="contactSubject"
+                    required
+                >
+
+                <label for="contactMessage">Message:</label>
+
+                <textarea
+                    id="contactMessage"
+                    name="contactMessage"
+                    required
+                ></textarea>
+
+                <div class="tooltip-container">
+                    <button type="submit" id="submitButton">
+                        Submit
+                    </button>
+
+                    <span class="tooltip-text" role="tooltip">
+                        Click to send your message!
+                    </span>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Michelle Cruz</p>
+    </footer>
+
+    <script>
+        "use strict";
+
+        // Close the custom welcome modal smoothly.
+        const welcomeModal =
+            document.getElementById("welcomeModal");
+
+        const closeModalButton =
+            document.getElementById("closeModal");
+
+        closeModalButton.addEventListener(
+            "click",
+            function () {
+                welcomeModal.classList.add("hidden");
+            }
+        );
+
+        // Create an array containing skills and technologies.
+        const skills = [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "Git",
+            "GitHub"
+        ];
+
+        const skillsList =
+            document.getElementById("skillsList");
+
+        // Use a loop to add every skill to the About section.
+        skills.forEach(function (skill) {
+            const skillItem =
+                document.createElement("li");
+
+            skillItem.textContent = skill;
+            skillsList.appendChild(skillItem);
+        });
+
+        /*
+            Create three custom project objects. Each object contains
+            a title, summary, image URL, and repository link.
+        */
+        const defaultProjects = [
+            {
+                title: "Portfolio Website",
+                summary:
+                    "A personal portfolio created with HTML, CSS, and JavaScript. It presents my skills, projects, and contact information.",
+                imageUrl:
+                    "https://placehold.co/600x300/2c3e50/ffffff?text=Portfolio+Website",
+                repositoryUrl: "https://github.com/"
+            },
+            {
+                title: "Variables and Alerts",
+                summary:
+                    "A JavaScript assignment that uses variables, functions, form selections, and alert messages.",
+                imageUrl:
+                    "https://placehold.co/600x300/3498db/ffffff?text=Variables+and+Alerts",
+                repositoryUrl: "https://github.com/"
+            },
+            {
+                title: "Interactive Contact Form",
+                summary:
+                    "An interactive contact form that validates user input and displays a timed confirmation message.",
+                imageUrl:
+                    "https://placehold.co/600x300/175f91/ffffff?text=Contact+Form",
+                repositoryUrl: "https://github.com/"
+            }
+        ];
+
+        /*
+            Store the project array as a JSON string when no saved
+            project data exists. Otherwise, retrieve and parse it.
+        */
+        let projects;
+        const savedProjects =
+            sessionStorage.getItem("portfolioProjects");
+
+        if (savedProjects === null) {
+            sessionStorage.setItem(
+                "portfolioProjects",
+                JSON.stringify(defaultProjects)
+            );
+
+            projects = defaultProjects;
+        } else {
+            projects = JSON.parse(savedProjects);
+        }
+
+        // Select the project container using a DOM selector.
+        const projectList =
+            document.querySelector("#projectList");
+
+        /*
+            Loop through the array and dynamically build a complete
+            project card from every stored project object.
+        */
+        projects.forEach(function (project) {
+            const projectCard =
+                document.createElement("article");
+            projectCard.className = "project";
+
+            const projectTitle =
+                document.createElement("h3");
+            projectTitle.textContent = project.title;
+
+            const projectSummary =
+                document.createElement("p");
+            projectSummary.textContent = project.summary;
+
+            const projectImage =
+                document.createElement("img");
+            projectImage.src = project.imageUrl;
+            projectImage.alt =
+                project.title + " project preview";
+
+            const projectLink =
+                document.createElement("a");
+            projectLink.href = project.repositoryUrl;
+            projectLink.target = "_blank";
+            projectLink.rel = "noopener noreferrer";
+            projectLink.textContent = "View Repository";
+
+            projectCard.appendChild(projectTitle);
+            projectCard.appendChild(projectSummary);
+            projectCard.appendChild(projectImage);
+            projectCard.appendChild(projectLink);
+            projectList.appendChild(projectCard);
+        });
+
+        // Count the dynamically displayed projects.
+        const projectCount = projects.length;
+
+        const universityResources =
+            document.getElementById(
+                "universityResources"
+            );
+
+        const personalProjects =
+            document.getElementById(
+                "personalProjects"
+            );
+
+        /*
+            If fewer than three projects exist, show both resource
+            areas. Otherwise, show Personal Projects and hide
+            University Resources.
+        */
+        if (projectCount < 3) {
+            universityResources.style.display = "block";
+            personalProjects.style.display = "block";
+        } else {
+            universityResources.style.display = "none";
+            personalProjects.style.display = "block";
+        }
+
+        // Restore the saved Dark Mode preference on page load.
+        const darkModeToggle =
+            document.getElementById("darkModeToggle");
+
+        const savedDarkMode =
+            localStorage.getItem("darkMode");
+
+        if (savedDarkMode === "enabled") {
+            document.body.classList.add("dark-mode");
+            darkModeToggle.checked = true;
+        }
+
+        /*
+            Toggle Dark Mode and save the user's preference
+            so it remains applied after the page is reloaded.
+        */
+        darkModeToggle.addEventListener(
+            "change",
+            function () {
+                document.body.classList.toggle(
+                    "dark-mode",
+                    darkModeToggle.checked
+                );
+
+                if (darkModeToggle.checked) {
+                    localStorage.setItem(
+                        "darkMode",
+                        "enabled"
+                    );
+                } else {
+                    localStorage.setItem(
+                        "darkMode",
+                        "disabled"
+                    );
+                }
+            }
+        );
+
+        /*
+            Dynamically create a paragraph and append it to
+            the Projects section.
+        */
+        const projectsSection =
+            document.getElementById("projects");
+
+        const recentProjectMessage =
+            document.createElement("p");
+
+        recentProjectMessage.textContent =
+            "Recent Project: I added interactive DOM features " +
+            "and a timed confirmation message to my portfolio.";
+
+        recentProjectMessage.style.fontWeight = "bold";
+        recentProjectMessage.style.color = "#175f91";
+
+        projectsSection.appendChild(
+            recentProjectMessage
+        );
+
+        /*
+            Select and modify two existing page elements.
+        */
+        const projectsHeading =
+            document.querySelector("#projects h2");
+
+        projectsHeading.textContent =
+            "Projects and Recent Work";
+
+        const contactHeading =
+            document.querySelector("#contact h2");
+
+        contactHeading.style.fontSize = "30px";
+        contactHeading.style.color = "#175f91";
+
+        /*
+            Prevent the default form submission, show a sending
+            message, and replace it with a confirmation message
+            after 2.5 seconds.
+        */
+        const contactForm =
+            document.getElementById("contactForm");
+
+        contactForm.addEventListener(
+            "submit",
+            function (event) {
+                event.preventDefault();
+
+                const contactName =
+                    document
+                        .getElementById("contactName")
+                        .value
+                        .trim();
+
+                let formStatus =
+                    document.getElementById("formStatus");
+
+                /*
+                    Create the form message dynamically when
+                    the form is submitted for the first time.
+                */
+                if (formStatus === null) {
+                    formStatus =
+                        document.createElement("p");
+
+                    formStatus.id = "formStatus";
+
+                    contactForm.appendChild(
+                        formStatus
+                    );
+                }
+
+                formStatus.textContent =
+                    "Sending your message...";
+
+                /*
+                    Wait 2.5 seconds and then display the
+                    confirmation message.
+                */
+                setTimeout(function () {
+                    formStatus.textContent =
+                        "Message sent successfully! Thank you, " +
+                        contactName +
+                        ".";
+
+                    contactForm.reset();
+                }, 2500);
+            }
+        );
+    </script>
+</body>
+
+</html>
